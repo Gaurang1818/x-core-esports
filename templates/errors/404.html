@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}404 — Not Found{% endblock %}
+
+{% block content %}
+<div class="error-page">
+  <div class="error-glitch" data-text="404">404</div>
+  <div class="error-title">SIGNAL LOST</div>
+  <p class="error-sub">The page you're looking for doesn't exist in this dimension.</p>
+  <div class="d-flex gap-3 justify-content-center flex-wrap">
+    <a href="{{ url_for('index') }}" class="btn-xcore btn-primary-xcore"><i class="fas fa-home"></i> Return Home</a>
+    <a href="javascript:history.back()" class="btn-xcore btn-outline-xcore"><i class="fas fa-arrow-left"></i> Go Back</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% block title %}Edit Profile{% endblock %}
+
+{% block body %}
+<div class="dash-layout">
+  <!-- Sidebar -->
+  <aside class="dash-sidebar">
+    <div class="dash-sidebar-header">
+      <div class="sidebar-role">Player</div>
+      <div class="sidebar-name">{{ current_user.username }}</div>
+    </div>
+    <ul class="sidebar-nav">
+      <li class="nav-section">My Space</li>
+      <li><a href="{{ url_for('player_dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+      <li><a href="{{ url_for('player_edit_profile') }}" class="active"><i class="bi bi-person-gear"></i> Edit Profile</a></li>
+      <li class="nav-section">System</li>
+      <li><a href="{{ url_for('index') }}"><i class="bi bi-house"></i> Home</a></li>
+      <li><a href="{{ url_for('logout') }}" style="color:var(--danger)!important;"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+    </ul>
+  </aside>
+
+  <main class="dash-content">
+    <div class="dash-header">
+      <div class="dash-title">Edit Profile</div>
+      <div class="dash-subtitle">Customize your player identity</div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Form Card -->
+      <div class="col-lg-8">
+        <div class="glass-card p-4">
+          <form method="POST" action="{{ url_for('player_edit_profile') }}">
+
+            <!-- Section: Identity -->
+            <div class="mb-2" style="font-family:var(--font-heading);font-size:0.75rem;letter-spacing:0.15em;color:var(--text-muted);">
+              ── IDENTITY
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <div class="form-floating-xcore">
+                  <input type="text" name="game_tag" id="game_tag" class="xcore-input"
+                         placeholder="GameTag" value="{{ current_user.game_tag or '' }}">
+                  <label for="game_tag"><i class="bi bi-controller me-1"></i> Game Tag</label>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-floating-xcore">
+                  <select name="rank" id="rank" class="xcore-input" style="padding-top:1rem;padding-bottom:0.4rem;">
+                    <label for="rank">Rank</label>
+                    {% for r in ['Unranked','Bronze','Silver','Gold','Platinum','Diamond','Master','Grandmaster'] %}
+                    <option value="{{ r }}" {% if current_user.rank == r %}selected{% endif %}>{{ r }}</option>
+                    {% endfor %}
+                  </select>
+                  <label for="rank"><i class="fas fa-crown me-1"></i> Rank</label>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="form-floating-xcore">
+                  <input type="text" name="team" id="team" class="xcore-input"
+                         placeholder="Team" value="{{ current_user.team or '' }}">
+                  <label for="team"><i class="bi bi-people me-1"></i> Team Name</label>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="form-floating-xcore">
+                  <textarea name="bio" id="bio" class="xcore-input xcore-textarea"
+                            placeholder="Bio" style="padding-top:1.25rem;">{{ current_user.bio or '' }}</textarea>
+                  <label for="bio"><i class="bi bi-chat-square-text me-1"></i> Bio</label>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="form-floating-xcore">
+                  <input type="url" name="avatar_url" id="avatar_url" class="xcore-input"
+                         placeholder="AvatarURL" value="{{ current_user.avatar_url or '' }}">
+                  <label for="avatar_url"><i class="bi bi-image me-1"></i> Avatar Image URL</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section: Stats -->
+            <div class="mb-2" style="font-family:var(--font-heading);font-size:0.75rem;letter-spacing:0.15em;color:var(--text-muted);">
+              ── MATCH STATS
+            </div>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <div class="form-floating-xcore">
+                  <input type="number" name="wins" id="wins" class="xcore-input"
+                         placeholder="Wins" min="0" value="{{ current_user.wins or 0 }}">
+                  <label for="wins"><i class="fas fa-check-circle me-1" style="color:var(--success);"></i> Wins</label>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-floating-xcore">
+                  <input type="number" name="losses" id="losses" class="xcore-input"
+                         placeholder="Losses" min="0" value="{{ current_user.losses or 0 }}">
+                  <label for="losses"><i class="fas fa-times-circle me-1" style="color:var(--danger);"></i> Losses</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section: Password -->
+            <div class="mb-2" style="font-family:var(--font-heading);font-size:0.75rem;letter-spacing:0.15em;color:var(--text-muted);">
+              ── CHANGE PASSWORD <span style="font-size:0.65rem;color:var(--text-muted);font-family:var(--font-ui);">(leave blank to keep current)</span>
+            </div>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <div class="form-floating-xcore" style="position:relative;">
+                  <input type="password" name="new_password" id="password-strength-input" class="xcore-input"
+                         placeholder="NewPass">
+                  <label for="password-strength-input"><i class="bi bi-lock me-1"></i> New Password</label>
+                  <span id="strength-indicator" style="position:absolute;right:1rem;top:50%;transform:translateY(-50%);font-size:0.72rem;font-family:var(--font-ui);font-weight:600;"></span>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-floating-xcore">
+                  <input type="password" name="confirm_new_password" id="confirm_new_password" class="xcore-input"
+                         placeholder="Confirm">
+                  <label for="confirm_new_password"><i class="bi bi-lock-fill me-1"></i> Confirm New Password</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex gap-3 flex-wrap">
+              <button type="submit" class="btn-xcore btn-primary-xcore">
+                <i class="bi bi-check-lg"></i> Save Changes
+              </button>
+              <a href="{{ url_for('player_dashboard') }}" class="btn-xcore btn-outline-xcore">
+                <i class="bi bi-x-lg"></i> Cancel
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Preview Card -->
+      <div class="col-lg-4">
+        <div class="glass-card p-4 text-center" style="position:sticky;top:90px;">
+          <h6 class="fw-heading mb-3" style="font-size:0.75rem;letter-spacing:0.15em;color:var(--text-muted);">LIVE PREVIEW</h6>
+          <div class="avatar avatar-lg avatar-gradient avatar-glow mx-auto mb-3">
+            {{ current_user.username[0].upper() }}
+          </div>
+          <div style="font-family:var(--font-heading);font-size:1.1rem;font-weight:800;margin-bottom:0.25rem;">
+            {{ current_user.username }}
+          </div>
+          <div style="font-family:var(--font-ui);font-size:0.8rem;color:var(--text-muted);margin-bottom:1rem;">
+            {{ current_user.email }}
+          </div>
+          <div class="d-flex flex-wrap justify-content-center gap-2">
+            <span class="rank-badge rank-{{ (current_user.rank or 'Unranked')|lower|replace(' ','') }}">
+              {{ current_user.rank or 'Unranked' }}
+            </span>
+            {% if current_user.team %}
+            <span class="badge-xcore badge-cyan">{{ current_user.team }}</span>
+            {% endif %}
+          </div>
+
+          <div class="glow-line mt-3"></div>
+
+          <div class="row g-2 mt-1">
+            <div class="col-4 text-center">
+              <div style="font-family:var(--font-heading);font-size:1.25rem;font-weight:800;color:var(--success);">{{ current_user.wins }}</div>
+              <div style="font-size:0.7rem;color:var(--text-muted);font-family:var(--font-ui);">W</div>
+            </div>
+            <div class="col-4 text-center" style="border-left:1px solid var(--glass-border);border-right:1px solid var(--glass-border);">
+              <div style="font-family:var(--font-heading);font-size:1.25rem;font-weight:800;color:var(--danger);">{{ current_user.losses }}</div>
+              <div style="font-size:0.7rem;color:var(--text-muted);font-family:var(--font-ui);">L</div>
+            </div>
+            <div class="col-4 text-center">
+              <div style="font-family:var(--font-heading);font-size:1.25rem;font-weight:800;color:var(--accent);">{{ current_user.win_rate }}%</div>
+              <div style="font-size:0.7rem;color:var(--text-muted);font-family:var(--font-ui);">WR</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

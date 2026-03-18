@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: x-core-esports
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_SECRET
+        value: XCORE-ADMIN-2024
+    plan: free

@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Edit Player — {{ player.username }}{% endblock %}
+
+{% block body %}
+<div class="dash-layout">
+  <aside class="dash-sidebar" id="dash-sidebar">
+    <div class="dash-sidebar-header">
+      <div class="sidebar-role">Administrator</div>
+      <div class="sidebar-name">{{ current_user.username }}</div>
+    </div>
+    <ul class="sidebar-nav">
+      <li class="nav-section">Command Center</li>
+      <li><a href="{{ url_for('admin_dashboard') }}"><i class="bi bi-speedometer2"></i> Overview</a></li>
+      <li><a href="{{ url_for('admin_players') }}" class="active"><i class="bi bi-people-fill"></i> Manage Players</a></li>
+      <li><a href="{{ url_for('admin_tournaments') }}"><i class="fas fa-trophy"></i> Tournaments</a></li>
+      <li class="nav-section">System</li>
+      <li><a href="{{ url_for('logout') }}" style="color:var(--danger)!important;"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+    </ul>
+  </aside>
+  <main class="dash-content">
+    <div class="dash-header">
+      <a href="{{ url_for('admin_view_player', user_id=player.id) }}" style="font-size:0.8rem;color:var(--text-muted);text-decoration:none;font-family:var(--font-ui);"><i class="fas fa-arrow-left me-1"></i> Back to Player</a>
+      <div class="dash-title mt-1">Edit Player</div>
+      <div class="dash-subtitle">{{ player.username }} — <span style="color:var(--text-muted);">{{ player.email }}</span></div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="glass-card p-4">
+          <form action="{{ url_for('admin_edit_player', user_id=player.id) }}" method="post">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label-xcore">Game Tag</label>
+                <input type="text" name="game_tag" class="form-control-xcore" value="{{ player.game_tag or '' }}" placeholder="Player's in-game tag">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label-xcore">Rank</label>
+                <select name="rank" class="form-control-xcore">
+                  {% for r in ranks %}
+                  <option value="{{ r }}" {% if player.rank == r %}selected{% endif %}>{{ r }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label-xcore">Team</label>
+                <input type="text" name="team" class="form-control-xcore" value="{{ player.team or '' }}" placeholder="Team name">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label-xcore">Wins</label>
+                <input type="number" name="wins" class="form-control-xcore" value="{{ player.wins or 0 }}" min="0">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label-xcore">Losses</label>
+                <input type="number" name="losses" class="form-control-xcore" value="{{ player.losses or 0 }}" min="0">
+              </div>
+              <div class="col-12">
+                <label class="form-label-xcore">Bio</label>
+                <textarea name="bio" class="form-control-xcore" rows="3" placeholder="Player biography...">{{ player.bio or '' }}</textarea>
+              </div>
+              <div class="col-12">
+                <label class="form-label-xcore">Avatar URL</label>
+                <input type="url" name="avatar_url" class="form-control-xcore" value="{{ player.avatar_url or '' }}" placeholder="https://...">
+              </div>
+              <div class="col-12 d-flex gap-3 mt-2">
+                <button type="submit" class="btn-xcore btn-primary-xcore"><i class="fas fa-save"></i> Save Changes</button>
+                <a href="{{ url_for('admin_view_player', user_id=player.id) }}" class="btn-xcore btn-outline-xcore">Cancel</a>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="glass-card p-4 text-center">
+          <div class="avatar avatar-xl avatar-gradient avatar-glow mx-auto mb-3">{{ player.username[0].upper() }}</div>
+          <div style="font-family:var(--font-heading);font-size:1.2rem;font-weight:800;">{{ player.username }}</div>
+          <div style="font-family:var(--font-ui);color:var(--text-muted);font-size:0.8rem;margin-bottom:1rem;">{{ player.email }}</div>
+          <span class="rank-badge rank-{{ (player.rank or 'Unranked')|lower|replace(' ','') }} mb-3 d-inline-block">{{ player.rank or 'Unranked' }}</span>
+          <div class="row g-2 mt-3 pt-3" style="border-top:1px solid var(--glass-border);">
+            <div class="col-4">
+              <div style="font-family:var(--font-heading);font-size:1.2rem;font-weight:800;color:var(--success);">{{ player.wins }}</div>
+              <div style="font-size:0.65rem;color:var(--text-muted);">WINS</div>
+            </div>
+            <div class="col-4">
+              <div style="font-family:var(--font-heading);font-size:1.2rem;font-weight:800;color:var(--danger);">{{ player.losses }}</div>
+              <div style="font-size:0.65rem;color:var(--text-muted);">LOSSES</div>
+            </div>
+            <div class="col-4">
+              <div style="font-family:var(--font-heading);font-size:1.2rem;font-weight:800;color:var(--accent);">{{ player.win_rate }}%</div>
+              <div style="font-size:0.65rem;color:var(--text-muted);">WIN RATE</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

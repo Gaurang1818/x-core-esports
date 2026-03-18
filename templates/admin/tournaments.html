@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}Tournaments — Admin{% endblock %}
+
+{% block body %}
+<div class="dash-layout">
+  <aside class="dash-sidebar" id="dash-sidebar">
+    <div class="dash-sidebar-header">
+      <div class="sidebar-role">Administrator</div>
+      <div class="sidebar-name">{{ current_user.username }}</div>
+    </div>
+    <ul class="sidebar-nav">
+      <li class="nav-section">Command Center</li>
+      <li><a href="{{ url_for('admin_dashboard') }}"><i class="bi bi-speedometer2"></i> Overview</a></li>
+      <li><a href="{{ url_for('admin_players') }}"><i class="bi bi-people-fill"></i> Manage Players</a></li>
+      <li><a href="{{ url_for('admin_tournaments') }}" class="active"><i class="fas fa-trophy"></i> Tournaments</a></li>
+      <li class="nav-section">System</li>
+      <li><a href="{{ url_for('leaderboard') }}"><i class="bi bi-bar-chart-line"></i> Leaderboard</a></li>
+      <li><a href="{{ url_for('index') }}"><i class="bi bi-house"></i> Home Page</a></li>
+      <li><a href="{{ url_for('logout') }}" style="color:var(--danger)!important;"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+    </ul>
+  </aside>
+
+  <main class="dash-content">
+    <div class="dash-header d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div>
+        <div class="dash-title">Tournaments</div>
+        <div class="dash-subtitle">Create and manage competitive events</div>
+      </div>
+      <a href="{{ url_for('admin_create_tournament') }}" class="btn-xcore btn-primary-xcore">
+        <i class="fas fa-plus"></i> Create Tournament
+      </a>
+    </div>
+
+    <!-- Stats row -->
+    <div class="row g-3 mb-4">
+      {% set upcoming = tournaments | selectattr('status','eq','upcoming') | list %}
+      {% set ongoing  = tournaments | selectattr('status','eq','ongoing')  | list %}
+      {% set completed= tournaments | selectattr('status','eq','completed') | list %}
+      <div class="col-sm-4">
+        <div class="stat-card glass-card cyan" style="padding:1rem 1.25rem;">
+          <span class="stat-icon" style="font-size:1.5rem;margin-bottom:0.5rem;"><i class="fas fa-clock"></i></span>
+          <div class="stat-value" style="font-size:2rem;color:var(--secondary);">{{ upcoming|length }}</div>
+          <div class="stat-label">Upcoming</div>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="stat-card glass-card amber" style="padding:1rem 1.25rem;">
+          <span class="stat-icon" style="font-size:1.5rem;margin-bottom:0.5rem;"><i class="fas fa-circle-dot"></i></span>
+          <div class="stat-value" style="font-size:2rem;color:var(--accent);">{{ ongoing|length }}</div>
+          <div class="stat-label">Ongoing</div>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="stat-card glass-card green" style="padding:1rem 1.25rem;">
+          <span class="stat-icon" style="font-size:1.5rem;margin-bottom:0.5rem;"><i class="fas fa-check"></i></span>
+          <div class="stat-value" style="font-size:2rem;color:var(--success);">{{ completed|length }}</div>
+          <div class="stat-label">Completed</div>
+        </div>
+      </div>
+    </div>
+
+    {% if tournaments %}
+    <div class="glass-card p-4">
+      <table class="xcore-table">
+        <thead>
+          <tr>
+            <th>Tournament</th>
+            <th>Game</th>
+            <th>Status</th>
+            <th>Prize</th>
+            <th>Players</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in tournaments %}
+          <tr>
+            <td>
+              <div style="font-weight:700;font-size:0.875rem;">{{ t.name }}</div>
+              {% if t.description %}
+              <div style="font-size:0.72rem;color:var(--text-muted);">{{ t.description[:50] }}{% if t.description|length > 50 %}...{% endif %}</div>
+              {% endif %}
+            </td>
+            <td><span class="badge-xcore badge-purple">{{ t.game }}</span></td>
+            <td><span class="status-badge status-{{ t.status }}">{{ t.status.title() }}</span></td>
+            <td style="color:var(--accent);font-family:var(--font-heading);font-weight:700;">{{ t.prize_pool }}</td>
+            <td>
+              <div style="font-family:var(--font-heading);font-size:0.9rem;">{{ t.registered_count }}/{{ t.max_players }}</div>
+              <div class="xcore-progress mt-1" style="height:3px;width:60px;">
+                <div class="xcore-progress-bar" data-width="{{ ((t.registered_count / t.max_players) * 100)|round }}"></div>
+              </div>
+            </td>
+            <td style="color:var(--text-muted);font-size:0.78rem;">
+              {{ t.start_date.strftime('%b %d, %Y') if t.start_date else '—' }}
+            </td>
+            <td>
+              <div class="d-flex gap-2">
+                <a href="{{ url_for('admin_view_tournament', t_id=t.id) }}" class="btn-xcore btn-outline-xcore" style="padding:0.25rem 0.6rem;font-size:0.72rem;">
+                  <i class="fas fa-eye"></i>
+                </a>
+                <a href="{{ url_for('admin_edit_tournament', t_id=t.id) }}" class="btn-xcore btn-outline-xcore" style="padding:0.25rem 0.6rem;font-size:0.72rem;border-color:var(--secondary);color:var(--secondary);">
+                  <i class="fas fa-edit"></i>
+                </a>
+                <form action="{{ url_for('admin_delete_tournament', t_id=t.id) }}" method="post" onsubmit="return confirm('Delete this tournament?')">
+                  <button type="submit" class="btn-xcore" style="padding:0.25rem 0.6rem;font-size:0.72rem;border:1px solid var(--danger);color:var(--danger);background:transparent;border-radius:6px;">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="glass-card text-center" style="padding:4rem;">
+      <i class="fas fa-trophy fa-3x mb-3" style="opacity:0.3;color:var(--primary);"></i>
+      <p style="color:var(--text-muted);font-family:var(--font-ui);">No tournaments yet.</p>
+      <a href="{{ url_for('admin_create_tournament') }}" class="btn-xcore btn-primary-xcore mt-3">Create First Tournament</a>
+    </div>
+    {% endif %}
+  </main>
+</div>
+{% endblock %}

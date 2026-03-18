@@ -1,0 +1,16 @@
+runtime: python311
+
+entrypoint: gunicorn -b :$PORT app:app
+
+env_variables:
+  SECRET_KEY: "xcore-super-secret-key-change-this"
+  ADMIN_SECRET: "XCORE-ADMIN-2024"
+  DATABASE_URL: "sqlite:////tmp/xcore.db"
+
+handlers:
+  - url: /static
+    static_dir: static
+    secure: always
+  - url: /.*
+    script: auto
+    secure: always

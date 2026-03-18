@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Edit Tournament{% endblock %}
+
+{% block body %}
+<div class="dash-layout">
+  <aside class="dash-sidebar" id="dash-sidebar">
+    <div class="dash-sidebar-header">
+      <div class="sidebar-role">Administrator</div>
+      <div class="sidebar-name">{{ current_user.username }}</div>
+    </div>
+    <ul class="sidebar-nav">
+      <li class="nav-section">Command Center</li>
+      <li><a href="{{ url_for('admin_dashboard') }}"><i class="bi bi-speedometer2"></i> Overview</a></li>
+      <li><a href="{{ url_for('admin_players') }}"><i class="bi bi-people-fill"></i> Manage Players</a></li>
+      <li><a href="{{ url_for('admin_tournaments') }}" class="active"><i class="fas fa-trophy"></i> Tournaments</a></li>
+      <li class="nav-section">System</li>
+      <li><a href="{{ url_for('logout') }}" style="color:var(--danger)!important;"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+    </ul>
+  </aside>
+  <main class="dash-content">
+    <div class="dash-header">
+      <a href="{{ url_for('admin_tournaments') }}" style="font-size:0.8rem;color:var(--text-muted);text-decoration:none;font-family:var(--font-ui);"><i class="fas fa-arrow-left me-1"></i> Back</a>
+      <div class="dash-title mt-1">Edit Tournament</div>
+      <div class="dash-subtitle">{{ tournament.name }}</div>
+    </div>
+    <div class="glass-card p-4" style="max-width:700px;">
+      <form action="{{ url_for('admin_edit_tournament', t_id=tournament.id) }}" method="post">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label-xcore">Tournament Name</label>
+            <input type="text" name="name" class="form-control-xcore" value="{{ tournament.name }}" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label-xcore">Game</label>
+            <select name="game" class="form-control-xcore">
+              {% for g in ['Valorant','CS2','League of Legends','Fortnite','PUBG','Apex Legends','Overwatch 2','Dota 2','Other'] %}
+              <option {% if tournament.game == g %}selected{% endif %}>{{ g }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label-xcore">Status</label>
+            <select name="status" class="form-control-xcore">
+              {% for s in ['upcoming','ongoing','completed'] %}
+              <option value="{{ s }}" {% if tournament.status == s %}selected{% endif %}>{{ s.title() }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label-xcore">Prize Pool</label>
+            <input type="text" name="prize_pool" class="form-control-xcore" value="{{ tournament.prize_pool }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label-xcore">Max Players</label>
+            <input type="number" name="max_players" class="form-control-xcore" value="{{ tournament.max_players }}" min="2">
+          </div>
+          <div class="col-12">
+            <label class="form-label-xcore">Start Date</label>
+            <input type="date" name="start_date" class="form-control-xcore" value="{{ tournament.start_date.strftime('%Y-%m-%d') if tournament.start_date else '' }}">
+          </div>
+          <div class="col-12">
+            <label class="form-label-xcore">Description</label>
+            <textarea name="description" class="form-control-xcore" rows="3">{{ tournament.description or '' }}</textarea>
+          </div>
+          <div class="col-12 d-flex gap-3 mt-2">
+            <button type="submit" class="btn-xcore btn-primary-xcore"><i class="fas fa-save"></i> Save Changes</button>
+            <a href="{{ url_for('admin_tournaments') }}" class="btn-xcore btn-outline-xcore">Cancel</a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
+{% endblock %}

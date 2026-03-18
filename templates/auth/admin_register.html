@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Admin Register{% endblock %}
+
+{% block body %}
+<div class="auth-wrapper">
+  <div class="auth-glow auth-glow-primary"></div>
+  <div class="auth-glow auth-glow-secondary"></div>
+
+  <div class="auth-card glass-card" style="max-width:480px;">
+    <div class="auth-logo">
+      <span style="color:var(--primary);text-shadow:0 0 30px var(--primary-glow);">X</span>-CORE
+    </div>
+    <p class="auth-tagline"><i class="fas fa-shield-alt me-1" style="color:var(--primary);"></i> Create Admin Account</p>
+
+    <form method="POST" action="{{ url_for('admin_register') }}" autocomplete="off">
+      <div class="form-floating-xcore">
+        <input type="text" name="username" id="username" class="xcore-input"
+               placeholder="Username" required>
+        <label for="username"><i class="bi bi-person me-1"></i> Username</label>
+      </div>
+
+      <div class="form-floating-xcore">
+        <input type="email" name="email" id="email" class="xcore-input"
+               placeholder="Email" required>
+        <label for="email"><i class="bi bi-envelope me-1"></i> Email Address</label>
+      </div>
+
+      <div class="form-floating-xcore" style="position:relative;">
+        <input type="password" name="password" id="password-strength-input" class="xcore-input"
+               placeholder="Password" required id="reg-pass">
+        <label for="password-strength-input"><i class="bi bi-lock me-1"></i> Password</label>
+        <span id="strength-indicator" style="position:absolute;right:1rem;top:50%;transform:translateY(-50%);font-size:0.72rem;font-family:var(--font-ui);font-weight:600;"></span>
+      </div>
+
+      <div class="form-floating-xcore">
+        <input type="password" name="confirm_password" id="confirm_password" class="xcore-input"
+               placeholder="Confirm" required>
+        <label for="confirm_password"><i class="bi bi-lock-fill me-1"></i> Confirm Password</label>
+      </div>
+
+      <!-- Admin Secret Key -->
+      <div class="form-floating-xcore">
+        <input type="password" name="admin_secret" id="admin_secret" class="xcore-input"
+               placeholder="Secret" required>
+        <label for="admin_secret"><i class="bi bi-key me-1"></i> Admin Secret Key</label>
+      </div>
+      <div class="mb-3" style="font-family:var(--font-ui);font-size:0.73rem;color:var(--text-muted);margin-top:-0.75rem;">
+        <i class="bi bi-info-circle me-1"></i> Default secret: <code style="color:var(--accent);">XCORE-ADMIN-2024</code>
+      </div>
+
+      <button type="submit" class="btn-xcore btn-primary-xcore w-100" style="justify-content:center;">
+        <i class="fas fa-user-shield"></i> Create Admin Account
+      </button>
+    </form>
+
+    <div class="auth-divider"><span>already registered?</span></div>
+    <div class="text-center" style="font-family:var(--font-ui);font-size:0.85rem;color:var(--text-muted);">
+      <a href="{{ url_for('admin_login') }}" style="color:var(--primary);text-decoration:none;font-weight:600;">
+        Admin Login
+      </a>
+      &nbsp;|&nbsp;
+      <a href="{{ url_for('player_login') }}" style="color:var(--text-muted);text-decoration:none;">
+        Player Login
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

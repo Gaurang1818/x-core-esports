@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}403 — Forbidden{% endblock %}
+
+{% block content %}
+<div class="error-page">
+  <div class="error-glitch" data-text="403" style="color:var(--danger);">403</div>
+  <div class="error-title">ACCESS DENIED</div>
+  <p class="error-sub">You do not have clearance to enter this sector, Commander.</p>
+  <div class="d-flex gap-3 justify-content-center flex-wrap">
+    <a href="{{ url_for('index') }}" class="btn-xcore btn-primary-xcore"><i class="fas fa-home"></i> Return Home</a>
+    {% if current_user.is_authenticated %}
+    <a href="{{ url_for('logout') }}" class="btn-xcore btn-outline-xcore"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

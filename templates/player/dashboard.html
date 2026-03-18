@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard{% endblock %}
+
+{% block body %}
+<div class="dash-layout">
+  <aside class="dash-sidebar" id="dash-sidebar">
+    <div class="dash-sidebar-header">
+      <div class="sidebar-role">Player</div>
+      <div class="sidebar-name">{{ current_user.username }}</div>
+      <div style="font-family:var(--font-ui);font-size:0.72rem;color:var(--secondary);margin-top:0.25rem;">
+        {{ current_user.game_tag or current_user.username }}
+      </div>
+    </div>
+    <ul class="sidebar-nav">
+      <li class="nav-section">My Space</li>
+      <li><a href="{{ url_for('player_dashboard') }}" class="{% if request.endpoint == 'player_dashboard' %}active{% endif %}">
+        <i class="bi bi-speedometer2"></i> Dashboard
+      </a></li>
+      <li><a href="{{ url_for('player_edit_profile') }}" class="{% if request.endpoint == 'player_edit_profile' %}active{% endif %}">
+        <i class="bi bi-person-gear"></i> Edit Profile
+      </a></li>
+      <li><a href="{{ url_for('player_leaderboard') }}" class="{% if request.endpoint == 'player_leaderboard' %}active{% endif %}">
+        <i class="fas fa-trophy"></i> Leaderboard
+      </a></li>
+      <li><a href="{{ url_for('player_tournaments') }}" class="{% if request.endpoint in ['player_tournaments','player_register_tournament'] %}active{% endif %}">
+        <i class="fas fa-gamepad"></i> Tournaments
+      </a></li>
+      <li class="nav-section">System</li>
+      <li><a href="{{ url_for('index') }}"><i class="bi bi-house"></i> Home</a></li>
+      <li><a href="{{ url_for('logout') }}" style="color:var(--danger)!important;"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+    </ul>
+  </aside>
+
+  <main class="dash-content">
+    <div class="dash-header">
+      <div class="dash-title">My Arena</div>
+      <div class="dash-subtitle">Welcome back, {{ current_user.game_tag or current_user.username }}</div>
+    </div>
+
+    <!-- Profile Hero -->
+    <div class="glass-card p-4 mb-4" style="background:linear-gradient(135deg,rgba(124,58,237,0.08) 0%,rgba(6,182,212,0.05) 100%);">
+      <div class="d-flex flex-wrap align-items-center gap-4">
+        <div class="avatar avatar-xl avatar-gradient avatar-glow flex-shrink-0">
+          {% if current_user.avatar_url %}
+          <img src="{{ current_user.avatar_url }}" alt="avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+          {% else %}
+          {{ current_user.username[0].upper() }}
+          {% endif %}
+        </div>
+        <div class="flex-grow-1">
+          <div style="font-family:var(--font-heading);font-size:1.5rem;font-weight:800;margin-bottom:0.25rem;">{{ current_user.username }}</div>
+          <div style="font-family:var(--font-ui);color:var(--text-secondary);font-size:0.875rem;margin-bottom:0.75rem;">{{ current_user.email }}</div>
+          <div class="d-flex flex-wrap gap-2">
+            <span class="rank-badge rank-{{ (current_user.rank or 'Unranked')|lower|replace(' ','') }}">
+              <i class="fas fa-crown" style="font-size:0.65rem;"></i> {{ current_user.rank or 'Unranked' }}
+            </span>
+            {% if current_user.team %}
+            <span class="badge-xcore badge-cyan"><i class="fas fa-users" style="font-size:0.65rem;"></i> {{ current_user.team }}</span>
+            {% endif %}
+            {% if current_user.game_tag %}
+            <span class="badge-xcore badge-purple"><i class="bi bi-controller" style="font-size:0.65rem;"></i> {{ current_user.game_tag }}</span>
+            {% endif %}
+          </div>
+        </div>
+        <a href="{{ url_for('player_edit_profile') }}" class="btn-xcore btn-primary-xcore">
+          <i class="bi bi-pencil-square"></i> Edit Profile
+        </a>
+      </div>
+      {% if current_user.bio %}
+      <div class="mt-3 pt-3" style="border-top:1px solid var(--glass-border);font-family:var(--font-ui);font-size:0.875rem;color:var(--text-secondary);">
+        {{ current_user.bio }}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="row g-4 mb-4">
+      <div class="col-sm-6 col-lg-3">
+        <div class="stat-card glass-card tilt-card green">
+          <span class="stat-icon"><i class="fas fa-check-circle"></i></span>
+          <div class="stat-value" style="color:var(--success);" data-count="{{ current_user.wins }}">{{ current_user.wins }}</div>
+          <div class="stat-label">Victories</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="stat-card glass-card tilt-card">
+          <span class="stat-icon" style="color:var(--danger);font-size:2rem;display:block;margin-bottom:0.75rem;"><i class="fas fa-times-circle"></i></span>
+          <div class="stat-value" style="color:var(--danger);" data-count="{{ current_user.losses }}">{{ current_user.losses }}</div>
+          <div class="stat-label">Defeats</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="stat-card glass-card tilt-card amber">
+          <span class="stat-icon"><i class="fas fa-percentage"></i></span>
+          <div class="stat-value" style="color:var(--accent);">{{ current_user.win_rate }}%</div>
+          <div class="stat-label">Win Rate</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="stat-card glass-card tilt-card purple">
+          <span class="stat-icon"><i class="fas fa-gamepad"></i></span>
+          <div class="stat-value text-gradient" data-count="{{ current_user.total_games }}">{{ current_user.total_games }}</div>
+          <div class="stat-label">Total Games</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Performance -->
+      <div class="col-lg-4">
+        <div class="glass-card p-4 h-100">
+          <h6 class="fw-heading mb-3" style="font-size:0.85rem;letter-spacing:0.1em;color:var(--text-muted);">PERFORMANCE</h6>
+          <div class="mb-4">
+            <div class="d-flex justify-content-between mb-1">
+              <span style="font-size:0.8rem;color:var(--text-secondary);">Win Rate</span>
+              <span style="font-family:var(--font-heading);font-size:0.85rem;color:var(--success);">{{ current_user.win_rate }}%</span>
+            </div>
+            <div class="xcore-progress" style="height:8px;">
+              <div class="xcore-progress-bar" data-width="{{ current_user.win_rate }}" style="background:linear-gradient(90deg,var(--success),#34d399);"></div>
+            </div>
+          </div>
+          {% set total = current_user.total_games %}
+          {% if total > 0 %}
+          <div class="mb-2">
+            <div class="d-flex justify-content-between mb-1">
+              <span style="font-size:0.8rem;color:var(--text-secondary);">W / L Balance</span>
+              <span style="font-family:var(--font-heading);font-size:0.85rem;color:var(--text-secondary);">{{ current_user.wins }} / {{ current_user.losses }}</span>
+            </div>
+            <div style="height:8px;border-radius:999px;overflow:hidden;display:flex;gap:2px;">
+              <div style="flex:{{ current_user.wins }};background:linear-gradient(90deg,var(--success),#34d399);border-radius:999px 0 0 999px;"></div>
+              <div style="flex:{{ current_user.losses }};background:linear-gradient(90deg,#ef4444,#b91c1c);border-radius:0 999px 999px 0;"></div>
+            </div>
+          </div>
+          {% endif %}
+          <div class="mt-4 pt-3" style="border-top:1px solid var(--glass-border);">
+            <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.25rem;">MEMBER SINCE</div>
+            <div style="font-family:var(--font-heading);font-size:0.9rem;font-weight:700;">{{ current_user.created_at.strftime('%B %d, %Y') }}</div>
+          </div>
+          {% if my_tournaments %}
+          <div class="mt-3 pt-3" style="border-top:1px solid var(--glass-border);">
+            <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.5rem;">MY TOURNAMENTS</div>
+            {% for t in my_tournaments[:3] %}
+            <div class="mb-1">
+              <span class="status-badge status-{{ t.status }}" style="font-size:0.62rem;">{{ t.status }}</span>
+              <span style="font-size:0.78rem;color:var(--text-secondary);margin-left:0.5rem;">{{ t.name[:30] }}</span>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Match History -->
+      <div class="col-lg-8">
+        <div class="glass-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-heading mb-0" style="font-size:0.85rem;letter-spacing:0.1em;color:var(--text-muted);">MATCH HISTORY</h6>
+            <a href="{{ url_for('player_tournaments') }}" class="btn-xcore btn-outline-xcore" style="padding:0.25rem 0.7rem;font-size:0.72rem;">
+              Find Tournaments
+            </a>
+          </div>
+
+          {% if matches %}
+          <table class="xcore-table">
+            <thead><tr><th>Tournament</th><th>Opponent</th><th>Round</th><th>Score</th><th>Result</th><th>Date</th></tr></thead>
+            <tbody>
+              {% for m in matches %}
+              {% set result = m.result_for(current_user.id) %}
+              {% set opp = m.opponent_of(current_user.id) %}
+              <tr>
+                <td style="font-size:0.78rem;color:var(--text-muted);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                  {{ m.tournament.name[:25] if m.tournament else '—' }}
+                </td>
+                <td>
+                  <div class="d-flex align-items-center gap-1">
+                    <div class="avatar avatar-sm avatar-gradient" style="width:24px;height:24px;font-size:0.75rem;">{{ opp.username[0].upper() if opp else '?' }}</div>
+                    <span style="font-size:0.82rem;">{{ opp.username if opp else '—' }}</span>
+                  </div>
+                </td>
+                <td><span class="badge-xcore badge-purple" style="font-size:0.62rem;">{{ m.round_name }}</span></td>
+                <td style="font-family:var(--font-heading);font-weight:700;font-size:0.85rem;">
+                  {% if m.player1_id == current_user.id %}{{ m.score_p1 }} – {{ m.score_p2 }}
+                  {% else %}{{ m.score_p2 }} – {{ m.score_p1 }}{% endif %}
+                </td>
+                <td>
+                  {% if result == 'win' %}
+                  <span style="color:var(--success);font-weight:700;font-size:0.8rem;"><i class="fas fa-check-circle me-1"></i>WIN</span>
+                  {% elif result == 'loss' %}
+                  <span style="color:var(--danger);font-weight:700;font-size:0.8rem;"><i class="fas fa-times-circle me-1"></i>LOSS</span>
+                  {% else %}
+                  <span style="color:var(--text-muted);font-size:0.8rem;">Pending</span>
+                  {% endif %}
+                </td>
+                <td style="color:var(--text-muted);font-size:0.72rem;">{{ m.played_at.strftime('%b %d') }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <div style="text-align:center;padding:3rem;color:var(--text-muted);">
+            <i class="fas fa-gamepad fa-2x mb-2" style="display:block;opacity:0.3;"></i>
+            <p style="font-family:var(--font-ui);margin-bottom:1rem;">No matches yet. Join a tournament to start competing!</p>
+            <a href="{{ url_for('player_tournaments') }}" class="btn-xcore btn-primary-xcore">Browse Tournaments</a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Player Register{% endblock %}
+
+{% block body %}
+<div class="auth-wrapper">
+  <div class="auth-glow" style="background:var(--secondary);top:-80px;right:-80px;width:300px;height:300px;border-radius:50%;filter:blur(80px);opacity:0.12;position:absolute;z-index:0;"></div>
+  <div class="auth-glow" style="background:var(--primary);bottom:-80px;left:-80px;width:280px;height:280px;border-radius:50%;filter:blur(80px);opacity:0.12;position:absolute;z-index:0;"></div>
+
+  <div class="auth-card glass-card" style="max-width:480px;">
+    <div class="auth-logo">
+      <span style="color:var(--secondary);text-shadow:0 0 30px var(--secondary-glow);">X</span>-CORE
+    </div>
+    <p class="auth-tagline"><i class="fas fa-gamepad me-1" style="color:var(--secondary);"></i> Create Player Account</p>
+
+    <form method="POST" action="{{ url_for('player_register') }}" autocomplete="off">
+      <div class="row g-0 gap-0">
+        <div class="col-12">
+          <div class="form-floating-xcore">
+            <input type="text" name="username" id="username" class="xcore-input"
+                   placeholder="Username" required>
+            <label for="username"><i class="bi bi-person me-1"></i> Username</label>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="form-floating-xcore">
+            <input type="text" name="game_tag" id="game_tag" class="xcore-input"
+                   placeholder="GameTag">
+            <label for="game_tag"><i class="bi bi-controller me-1"></i> Game Tag (optional)</label>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="form-floating-xcore">
+            <input type="email" name="email" id="email" class="xcore-input"
+                   placeholder="Email" required>
+            <label for="email"><i class="bi bi-envelope me-1"></i> Email Address</label>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="form-floating-xcore" style="position:relative;">
+            <input type="password" name="password" id="password-strength-input" class="xcore-input"
+                   placeholder="Password" required>
+            <label for="password-strength-input"><i class="bi bi-lock me-1"></i> Password</label>
+            <span id="strength-indicator" style="position:absolute;right:1rem;top:50%;transform:translateY(-50%);font-size:0.72rem;font-family:var(--font-ui);font-weight:600;"></span>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="form-floating-xcore">
+            <input type="password" name="confirm_password" id="confirm_password" class="xcore-input"
+                   placeholder="Confirm" required>
+            <label for="confirm_password"><i class="bi bi-lock-fill me-1"></i> Confirm Password</label>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-xcore btn-secondary-xcore w-100" style="justify-content:center;">
+        <i class="fas fa-rocket"></i> Join X-CORE
+      </button>
+    </form>
+
+    <div class="auth-divider"><span>already registered?</span></div>
+    <div class="text-center" style="font-family:var(--font-ui);font-size:0.85rem;color:var(--text-muted);">
+      <a href="{{ url_for('player_login') }}" style="color:var(--secondary);text-decoration:none;font-weight:600;">
+        Login to your account
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

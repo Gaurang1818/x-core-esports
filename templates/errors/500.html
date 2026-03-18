@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}500 — Server Error{% endblock %}
+
+{% block content %}
+<div class="error-page">
+  <div class="error-glitch" data-text="500" style="color:var(--accent);">500</div>
+  <div class="error-title">CORE MELTDOWN</div>
+  <p class="error-sub">Something went critical on our end. Our engineers are on it.</p>
+  <div class="d-flex gap-3 justify-content-center flex-wrap">
+    <a href="{{ url_for('index') }}" class="btn-xcore btn-primary-xcore"><i class="fas fa-home"></i> Return Home</a>
+    <a href="javascript:location.reload()" class="btn-xcore btn-outline-xcore"><i class="fas fa-redo"></i> Retry</a>
+  </div>
+</div>
+{% endblock %}

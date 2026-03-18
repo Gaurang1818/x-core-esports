@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Leaderboard{% endblock %}
+
+{% block body %}
+<div class="dash-layout">
+  <aside class="dash-sidebar" id="dash-sidebar">
+    <div class="dash-sidebar-header">
+      <div class="sidebar-role">Player</div>
+      <div class="sidebar-name">{{ current_user.username }}</div>
+    </div>
+    <ul class="sidebar-nav">
+      <li class="nav-section">My Space</li>
+      <li><a href="{{ url_for('player_dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+      <li><a href="{{ url_for('player_edit_profile') }}"><i class="bi bi-person-gear"></i> Edit Profile</a></li>
+      <li><a href="{{ url_for('player_leaderboard') }}" class="active"><i class="fas fa-trophy"></i> Leaderboard</a></li>
+      <li><a href="{{ url_for('player_tournaments') }}"><i class="fas fa-gamepad"></i> Tournaments</a></li>
+      <li class="nav-section">System</li>
+      <li><a href="{{ url_for('index') }}"><i class="bi bi-house"></i> Home</a></li>
+      <li><a href="{{ url_for('logout') }}" style="color:var(--danger)!important;"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+    </ul>
+  </aside>
+
+  <main class="dash-content">
+    <div class="dash-header">
+      <div class="dash-title">Global Leaderboard</div>
+      <div class="dash-subtitle">The finest warriors in the X-CORE arena</div>
+    </div>
+
+    {% if players %}
+    <!-- Top 3 podium -->
+    {% if players|length >= 3 %}
+    <div class="row g-3 mb-5 align-items-end justify-content-center">
+      <div class="col-4 text-center">
+        <div class="glass-card p-3" style="transform:translateY(20px);">
+          <div class="medal-badge medal-2 mx-auto mb-2">2</div>
+          <div class="avatar avatar-md avatar-gradient {% if players[1].id == current_user.id %}avatar-glow{% endif %} mx-auto mb-2">{{ players[1].username[0].upper() }}</div>
+          <div style="font-family:var(--font-heading);font-size:0.85rem;font-weight:800;">{{ players[1].username }}</div>
+          <div style="font-family:var(--font-heading);font-size:0.9rem;color:#c0c0c0;">{{ players[1].wins }}W</div>
+        </div>
+      </div>
+      <div class="col-5 text-center">
+        <div class="glass-card p-4" style="border-color:rgba(250,204,21,0.4);position:relative;">
+          <div style="position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:1.8rem;">👑</div>
+          <div class="medal-badge medal-1 mx-auto mb-2">1</div>
+          <div class="avatar avatar-xl avatar-gradient avatar-glow mx-auto mb-2">{{ players[0].username[0].upper() }}</div>
+          <div style="font-family:var(--font-heading);font-size:1rem;font-weight:800;">{{ players[0].username }}</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);font-family:var(--font-ui);">{{ players[0].game_tag }}</div>
+          <div style="font-family:var(--font-heading);font-size:1.1rem;font-weight:800;color:var(--accent);">{{ players[0].wins }}W</div>
+          <span class="rank-badge rank-{{ (players[0].rank or 'Unranked')|lower|replace(' ','') }} mt-1 d-inline-block">{{ players[0].rank }}</span>
+        </div>
+      </div>
+      <div class="col-4 text-center">
+        <div class="glass-card p-3" style="transform:translateY(30px);">
+          <div class="medal-badge medal-3 mx-auto mb-2">3</div>
+          <div class="avatar avatar-md avatar-gradient {% if players[2].id == current_user.id %}avatar-glow{% endif %} mx-auto mb-2">{{ players[2].username[0].upper() }}</div>
+          <div style="font-family:var(--font-heading);font-size:0.85rem;font-weight:800;">{{ players[2].username }}</div>
+          <div style="font-family:var(--font-heading);font-size:0.9rem;color:#cd7f32;">{{ players[2].wins }}W</div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="glass-card p-4">
+      <table class="xcore-table">
+        <thead><tr><th>#</th><th>Player</th><th>Rank</th><th>Team</th><th>W</th><th>L</th><th>Win Rate</th><th>Games</th></tr></thead>
+        <tbody>
+          {% for p in players %}
+          <tr class="{% if p.id == current_user.id %}highlight-row{% endif %}">
+            <td style="font-family:var(--font-heading);font-weight:800;
+              {% if loop.index == 1 %}color:var(--accent);font-size:1.1rem;
+              {% elif loop.index == 2 %}color:#c0c0c0;{% elif loop.index == 3 %}color:#cd7f32;
+              {% else %}color:var(--text-muted);{% endif %}">
+              {% if loop.index <= 3 %}{{ ['🥇','🥈','🥉'][loop.index - 1] }}{% else %}{{ loop.index }}{% endif %}
+            </td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="avatar avatar-sm {% if p.id == current_user.id %}avatar-glow{% endif %} avatar-gradient">{{ p.username[0].upper() }}</div>
+                <div>
+                  <div style="font-weight:600;font-size:0.875rem;">{{ p.username }}{% if p.id == current_user.id %} <span class="badge-xcore badge-cyan" style="font-size:0.6rem;">YOU</span>{% endif %}</div>
+                  <div style="font-size:0.72rem;color:var(--text-muted);">{{ p.game_tag }}</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="rank-badge rank-{{ (p.rank or 'Unranked')|lower|replace(' ','') }}">{{ p.rank or 'Unranked' }}</span></td>
+            <td style="color:var(--text-secondary);font-size:0.8rem;">{{ p.team or '—' }}</td>
+            <td style="color:var(--success);font-family:var(--font-heading);font-weight:700;">{{ p.wins }}</td>
+            <td style="color:var(--danger);font-family:var(--font-heading);font-weight:700;">{{ p.losses }}</td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="xcore-progress" style="width:70px;height:5px;">
+                  <div class="xcore-progress-bar" data-width="{{ p.win_rate }}" style="{% if p.win_rate >= 60 %}background:linear-gradient(90deg,var(--success),#34d399);{% elif p.win_rate >= 40 %}background:linear-gradient(90deg,var(--accent),#fcd34d);{% else %}background:linear-gradient(90deg,var(--danger),#f87171);{% endif %}"></div>
+                </div>
+                <span style="font-family:var(--font-heading);font-size:0.8rem;">{{ p.win_rate }}%</span>
+              </div>
+            </td>
+            <td style="color:var(--text-secondary);font-family:var(--font-heading);">{{ p.total_games }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="glass-card text-center" style="padding:4rem;"><p style="color:var(--text-muted);">No players yet.</p></div>
+    {% endif %}
+  </main>
+</div>
+{% endblock %}

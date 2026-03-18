@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="X-CORE — Premier Esports Management Platform. Track players, manage tournaments, dominate leaderboards.">
+  <meta property="og:title" content="X-CORE Esports Management">
+  <meta property="og:description" content="Premier esports management platform for competitive gaming.">
+  <meta property="og:type" content="website">
+  <title>{% block title %}X-CORE{% endblock %} | Esports Management</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+
+  <!-- Bootstrap 5 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;800;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <!-- X-CORE Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <!-- ── Navbar ─────────────────────────────────────────── -->
+  <nav class="xcore-navbar" id="main-navbar">
+    <a href="{{ url_for('index') }}" class="navbar-brand">
+      <span class="brand-x">X</span>-CORE
+    </a>
+
+    <div class="navbar-center d-none d-lg-flex align-items-center gap-4">
+      <a href="{{ url_for('leaderboard') }}" class="nav-link {% if request.endpoint == 'leaderboard' %}active{% endif %}">
+        <i class="fas fa-trophy"></i> Leaderboard
+      </a>
+      <a href="{{ url_for('tournaments_public') }}" class="nav-link {% if request.endpoint == 'tournaments_public' %}active{% endif %}">
+        <i class="fas fa-gamepad"></i> Tournaments
+      </a>
+    </div>
+
+    <div class="d-flex align-items-center gap-3">
+      {% if current_user.is_authenticated %}
+        {% if current_user.is_admin %}
+          <a href="{{ url_for('admin_dashboard') }}" class="nav-link {% if 'admin' in request.endpoint %}active{% endif %}">
+            <i class="bi bi-speedometer2"></i> <span class="d-none d-md-inline">Dashboard</span>
+          </a>
+          <a href="{{ url_for('admin_players') }}" class="nav-link">
+            <i class="bi bi-people"></i> <span class="d-none d-md-inline">Players</span>
+          </a>
+          <a href="{{ url_for('admin_tournaments') }}" class="nav-link">
+            <i class="fas fa-trophy"></i> <span class="d-none d-md-inline">Tournaments</span>
+          </a>
+        {% else %}
+          <a href="{{ url_for('player_dashboard') }}" class="nav-link">
+            <i class="bi bi-speedometer2"></i> <span class="d-none d-md-inline">Arena</span>
+          </a>
+          <a href="{{ url_for('player_leaderboard') }}" class="nav-link">
+            <i class="fas fa-trophy"></i>
+          </a>
+          <a href="{{ url_for('player_tournaments') }}" class="nav-link">
+            <i class="fas fa-gamepad"></i>
+          </a>
+        {% endif %}
+
+        <div class="d-flex align-items-center gap-2">
+          <div class="avatar avatar-sm avatar-gradient">{{ current_user.username[0].upper() }}</div>
+          <a href="{{ url_for('logout') }}" class="nav-link" style="color: var(--danger) !important;" title="Logout">
+            <i class="bi bi-box-arrow-right"></i>
+          </a>
+        </div>
+      {% else %}
+        <a href="{{ url_for('player_login') }}" class="nav-link">Player Login</a>
+        <a href="{{ url_for('admin_login') }}" class="nav-link">Admin</a>
+        <a href="{{ url_for('player_register') }}" class="btn-xcore btn-primary-xcore" style="padding:0.4rem 1rem;font-size:0.8rem;">Join Now</a>
+      {% endif %}
+
+      <button id="sidebar-toggle" class="btn btn-sm d-md-none" style="background:rgba(124,58,237,0.2);border:1px solid rgba(124,58,237,0.3);color:#fff;border-radius:8px;" aria-label="Menu">
+        <i class="bi bi-list"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ── Flash Messages ─────────────────────────────────── -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div id="flash-container" style="position:fixed;top:80px;right:1.5rem;z-index:9999;max-width:380px;display:flex;flex-direction:column;gap:0.5rem;">
+        {% for category, message in messages %}
+          <div class="alert-xcore alert-{{ 'success' if category == 'success' else 'danger' if category == 'danger' else 'info' if category == 'info' else 'warning' }}" data-autohide>
+            <i class="bi bi-{% if category == 'success' %}check-circle{% elif category == 'danger' %}x-circle{% elif category == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+            <span>{{ message }}</span>
+            <div class="toast-progress"></div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- ── Main Content ───────────────────────────────────── -->
+  {% block body %}
+  <div class="page-wrapper">
+    {% block content %}{% endblock %}
+  </div>
+  {% endblock %}
+
+  <!-- ── Scripts ───────────────────────────────────────── -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

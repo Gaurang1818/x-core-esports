@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block body %}
+<div class="dash-layout">
+  <!-- Sidebar -->
+  <aside class="dash-sidebar" id="dash-sidebar">
+    <div class="dash-sidebar-header">
+      <div class="sidebar-role">Administrator</div>
+      <div class="sidebar-name">{{ current_user.username }}</div>
+      <div style="font-family:var(--font-ui);font-size:0.72rem;color:var(--text-muted);margin-top:0.25rem;">{{ current_user.email }}</div>
+    </div>
+
+    <ul class="sidebar-nav">
+      <li class="nav-section">Command Center</li>
+      <li><a href="{{ url_for('admin_dashboard') }}" class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}">
+        <i class="bi bi-speedometer2"></i> Overview
+      </a></li>
+      <li><a href="{{ url_for('admin_players') }}" class="{% if request.endpoint in ['admin_players','admin_view_player','admin_edit_player'] %}active{% endif %}">
+        <i class="bi bi-people-fill"></i> Manage Players
+      </a></li>
+      <li><a href="{{ url_for('admin_tournaments') }}" class="{% if 'tournament' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-trophy"></i> Tournaments
+      </a></li>
+
+      <li class="nav-section">System</li>
+      <li><a href="{{ url_for('leaderboard') }}"><i class="bi bi-bar-chart-line"></i> Leaderboard</a></li>
+      <li><a href="{{ url_for('index') }}"><i class="bi bi-house"></i> Home Page</a></li>
+      <li><a href="{{ url_for('logout') }}" style="color:var(--danger) !important;">
+        <i class="bi bi-box-arrow-right"></i> Logout
+      </a></li>
+    </ul>
+  </aside>
+
+  <!-- Content -->
+  <main class="dash-content">
+    <div class="dash-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div>
+        <div class="dash-title">Command Overview</div>
+        <div class="dash-subtitle">Welcome back, Commander {{ current_user.username }}</div>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="{{ url_for('admin_create_tournament') }}" class="btn-xcore btn-primary-xcore" style="font-size:0.8rem;padding:0.4rem 0.9rem;">
+          <i class="fas fa-plus"></i> New Tournament
+        </a>
+        <div class="badge-xcore badge-purple" style="font-size:0.75rem;">
+          <i class="bi bi-circle-fill" style="font-size:0.5rem;color:#22c55e;"></i> System Online
+        </div>
+      </div>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="row g-4 mb-4">
+      <div class="col-sm-6 col-xl-3">
+        <div class="stat-card glass-card tilt-card purple">
+          <span class="stat-icon"><i class="fas fa-users"></i></span>
+          <div class="stat-value text-gradient" data-count="{{ total_players }}">{{ total_players }}</div>
+          <div class="stat-label">Total Players</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="stat-card glass-card tilt-card cyan">
+          <span class="stat-icon"><i class="fas fa-trophy"></i></span>
+          <div class="stat-value" style="color:var(--secondary);" data-count="{{ total_tournaments }}">{{ total_tournaments }}</div>
+          <div class="stat-label">Tournaments</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="stat-card glass-card tilt-card amber">
+          <span class="stat-icon"><i class="fas fa-gamepad"></i></span>
+          <div class="stat-value" style="color:var(--accent);" data-count="{{ total_matches }}">{{ total_matches }}</div>
+          <div class="stat-label">Matches Played</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="stat-card glass-card tilt-card green">
+          <span class="stat-icon"><i class="fas fa-shield-alt"></i></span>
+          <div class="stat-value" style="color:var(--success);" data-count="{{ total_admins }}">{{ total_admins }}</div>
+          <div class="stat-label">Commanders</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-7">
+        <div class="glass-card p-4 h-100">
+          <h5 class="fw-heading mb-3" style="font-size:0.9rem;letter-spacing:0.05em;">
+            <i class="fas fa-chart-bar me-2" style="color:var(--primary);"></i> Top Players — Win / Loss
+          </h5>
+          <div style="height:220px;">
+            <canvas id="winsChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="glass-card p-4 h-100">
+          <h5 class="fw-heading mb-3" style="font-size:0.9rem;letter-spacing:0.05em;">
+            <i class="fas fa-bolt me-2" style="color:var(--accent);"></i> Active Tournaments
+          </h5>
+          {% if active_tournaments %}
+            {% for t in active_tournaments %}
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <span class="status-badge status-{{ t.status }}" style="font-size:0.65rem;white-space:nowrap;">{{ t.status }}</span>
+              <div class="flex-grow-1" style="min-width:0;">
+                <div style="font-size:0.8rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ t.name }}</div>
+                <div class="xcore-progress mt-1" style="height:4px;">
+                  <div class="xcore-progress-bar" data-width="{{ ((t.registered_count / t.max_players) * 100)|round }}"></div>
+                </div>
+              </div>
+              <a href="{{ url_for('admin_view_tournament', t_id=t.id) }}" class="btn-xcore btn-outline-xcore" style="padding:0.2rem 0.5rem;font-size:0.7rem;white-space:nowrap;">
+                Manage
+              </a>
+            </div>
+            {% endfor %}
+          {% else %}
+          <div style="text-align:center;padding:2rem;color:var(--text-muted);font-family:var(--font-ui);">
+            <i class="fas fa-trophy fa-2x mb-2" style="display:block;opacity:0.3;"></i>
+            No active tournaments.
+          </div>
+          {% endif %}
+          <div class="mt-3 pt-3" style="border-top:1px solid var(--glass-border);">
+            <a href="{{ url_for('admin_create_tournament') }}" class="btn-xcore btn-primary-xcore w-100" style="justify-content:center;font-size:0.8rem;">
+              <i class="fas fa-plus"></i> Create Tournament
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Panels -->
+    <div class="row g-4">
+      <!-- Recent Players -->
+      <div class="col-lg-7">
+        <div class="glass-card p-4 h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h5 class="fw-heading mb-0" style="font-size:0.9rem;letter-spacing:0.05em;">
+              <i class="bi bi-clock me-2" style="color:var(--primary);"></i> Recent Players
+            </h5>
+            <a href="{{ url_for('admin_players') }}" class="btn-xcore btn-outline-xcore" style="padding:0.3rem 0.8rem;font-size:0.72rem;">View All</a>
+          </div>
+
+          {% if recent_players %}
+          <table class="xcore-table">
+            <thead><tr><th>Player</th><th>Tag</th><th>Rank</th><th>Joined</th><th></th></tr></thead>
+            <tbody>
+              {% for p in recent_players %}
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="avatar avatar-sm avatar-gradient">{{ p.username[0].upper() }}</div>
+                    {{ p.username }}
+                  </div>
+                </td>
+                <td style="color:var(--text-secondary);">{{ p.game_tag or '—' }}</td>
+                <td><span class="rank-badge rank-{{ (p.rank or 'Unranked')|lower|replace(' ','') }}">{{ p.rank or 'Unranked' }}</span></td>
+                <td style="color:var(--text-muted);font-size:0.75rem;">{{ p.created_at.strftime('%b %d') }}</td>
+                <td><a href="{{ url_for('admin_view_player', user_id=p.id) }}" class="btn-xcore btn-outline-xcore" style="padding:0.2rem 0.5rem;font-size:0.7rem;">View</a></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <div style="text-align:center;padding:3rem;color:var(--text-muted);font-family:var(--font-ui);">
+            <i class="fas fa-users fa-2x mb-2" style="display:block;"></i>No players registered yet.
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Leaderboard -->
+      <div class="col-lg-5">
+        <div class="glass-card p-4 h-100">
+          <h5 class="fw-heading mb-3" style="font-size:0.9rem;letter-spacing:0.05em;">
+            <i class="fas fa-trophy me-2" style="color:var(--accent);"></i> Leaderboard
+          </h5>
+          {% if top_players %}
+            {% for p in top_players %}
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <div style="font-family:var(--font-heading);font-size:1.1rem;font-weight:800;width:24px;text-align:center;
+                          color:{% if loop.index == 1 %}var(--accent){% elif loop.index == 2 %}#c0c0c0{% elif loop.index == 3 %}#cd7f32{% else %}var(--text-muted){% endif %};">
+                {{ loop.index }}
+              </div>
+              <div class="avatar avatar-sm avatar-gradient">{{ p.username[0].upper() }}</div>
+              <div class="flex-grow-1" style="min-width:0;">
+                <div style="font-size:0.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ p.username }}</div>
+                <div class="xcore-progress" style="margin-top:0.3rem;">
+                  <div class="xcore-progress-bar" data-width="{{ p.win_rate }}"
+                       style="{% if loop.index == 1 %}background:linear-gradient(90deg,var(--accent),#fcd34d){% endif %}"></div>
+                </div>
+              </div>
+              <div style="font-family:var(--font-heading);font-size:0.85rem;font-weight:700;white-space:nowrap;">{{ p.wins }}W</div>
+            </div>
+            {% endfor %}
+          {% else %}
+          <div style="text-align:center;padding:2rem;color:var(--text-muted);">No data yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const chartPlayers = {{ chart_players | tojson }};
+const chartWins    = {{ chart_wins    | tojson }};
+const chartLosses  = {{ chart_losses  | tojson }};
+window.initAdminCharts && window.initAdminCharts(chartPlayers, chartWins, chartLosses);
+</script>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Admin Login{% endblock %}
+
+{% block body %}
+<div class="auth-wrapper">
+  <div class="auth-glow auth-glow-primary"></div>
+  <div class="auth-glow auth-glow-secondary"></div>
+
+  <div class="auth-card glass-card">
+    <!-- Logo -->
+    <div class="auth-logo">
+      <span style="color:var(--primary);text-shadow:0 0 30px var(--primary-glow);">X</span>-CORE
+    </div>
+    <p class="auth-tagline"><i class="fas fa-shield-alt me-1" style="color:var(--primary);"></i> Administrator Portal</p>
+
+    <!-- Form -->
+    <form method="POST" action="{{ url_for('admin_login') }}" autocomplete="off">
+      <!-- Username -->
+      <div class="form-floating-xcore">
+        <input type="text" name="username" id="username" class="xcore-input"
+               placeholder="Username" required autocomplete="off">
+        <label for="username"><i class="bi bi-person me-1"></i> Username</label>
+      </div>
+      <!-- Password -->
+      <div class="form-floating-xcore">
+        <input type="password" name="password" id="password" class="xcore-input"
+               placeholder="Password" required>
+        <label for="password"><i class="bi bi-lock me-1"></i> Password</label>
+      </div>
+
+      <button type="submit" class="btn-xcore btn-primary-xcore w-100 mt-1" style="justify-content:center;">
+        <i class="fas fa-shield-alt"></i> Enter Command Center
+      </button>
+    </form>
+
+    <div class="auth-divider"><span>or</span></div>
+
+    <div class="text-center" style="font-family:var(--font-ui);font-size:0.85rem;color:var(--text-muted);">
+      New admin?
+      <a href="{{ url_for('admin_register') }}" style="color:var(--primary);text-decoration:none;font-weight:600;">
+        Register here
+      </a>
+    </div>
+
+    <div class="text-center mt-3">
+      <a href="{{ url_for('player_login') }}" style="font-family:var(--font-ui);font-size:0.8rem;color:var(--text-muted);text-decoration:none;">
+        <i class="bi bi-gamepad me-1"></i> Player Login instead
+      </a>
+    </div>
+
+    <!-- Default creds hint (dev only) -->
+    <div class="mt-3 p-2" style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);border-radius:8px;font-family:var(--font-ui);font-size:0.75rem;color:var(--accent);text-align:center;">
+      <i class="bi bi-info-circle me-1"></i> Default: <strong>xcore_admin</strong> / <strong>Admin@1234</strong>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,277 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+
+{% block body %}
+<!-- ── Hero ────────────────────────────────────────────── -->
+<section class="hero-section">
+  <canvas id="hero-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;"></canvas>
+  <div class="hero-orb orb-1"></div>
+  <div class="hero-orb orb-2"></div>
+  <div class="hero-orb orb-3"></div>
+
+  <div style="position:relative;z-index:1;">
+    <div class="d-flex align-items-center justify-content-center gap-2 mb-4">
+      <span style="display:inline-block;width:40px;height:1px;background:linear-gradient(90deg,transparent,var(--primary));"></span>
+      <span class="badge-xcore badge-purple" style="font-family:var(--font-ui);letter-spacing:0.2em;">
+        <i class="fas fa-bolt"></i> PREMIER ESPORTS PLATFORM
+      </span>
+      <span style="display:inline-block;width:40px;height:1px;background:linear-gradient(90deg,var(--secondary),transparent);"></span>
+    </div>
+
+    <h1 class="hero-title">
+      <span class="line-1 d-block">WELCOME TO</span>
+      <span class="line-2 d-block">X-CORE</span>
+    </h1>
+
+    <p class="hero-subtitle">
+      The ultimate esports management system. Track players, manage tournaments,
+      and dominate the leaderboards — all in one futuristic command center.
+    </p>
+
+    <div class="d-flex flex-wrap align-items-center justify-content-center gap-3 mb-5">
+      <a href="{{ url_for('player_register') }}" class="btn-xcore btn-primary-xcore">
+        <i class="fas fa-gamepad"></i> Join as Player
+      </a>
+      <a href="{{ url_for('tournaments_public') }}" class="btn-xcore btn-outline-xcore">
+        <i class="fas fa-trophy"></i> View Tournaments
+      </a>
+      <a href="{{ url_for('admin_login') }}" class="btn-xcore btn-ghost-xcore">
+        <i class="fas fa-shield-alt"></i> Admin Portal
+      </a>
+    </div>
+
+    <!-- Live Stats -->
+    <div class="hero-stats-row d-flex flex-wrap align-items-center justify-content-center gap-4">
+      <div class="hero-stat-item text-center">
+        <div class="hero-stat-num text-gradient" data-count="{{ total_players }}">{{ total_players }}</div>
+        <div class="hero-stat-label">Active Players</div>
+      </div>
+      <div class="hero-stat-divider"></div>
+      <div class="hero-stat-item text-center">
+        <div class="hero-stat-num" style="color:var(--secondary);" data-count="{{ total_tournaments }}">{{ total_tournaments }}</div>
+        <div class="hero-stat-label">Tournaments</div>
+      </div>
+      <div class="hero-stat-divider"></div>
+      <div class="hero-stat-item text-center">
+        <div class="hero-stat-num" style="color:var(--accent);" data-count="{{ total_matches }}">{{ total_matches }}</div>
+        <div class="hero-stat-label">Matches Played</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Live Tournaments ───────────────────────────────── -->
+<section class="landing-section">
+  <div class="landing-section-header">
+    <div class="badge-xcore badge-amber mb-3"><i class="fas fa-fire"></i> LIVE NOW</div>
+    <h2 class="landing-section-title">Active <span class="text-gradient">Tournaments</span></h2>
+    <p class="landing-section-sub">Jump into the action — compete for real prize pools.</p>
+  </div>
+
+  {% if open_tournaments %}
+  <div class="row g-4 justify-content-center">
+    {% for t in open_tournaments %}
+    <div class="col-md-6 col-lg-4">
+      <div class="glass-card tournament-card tilt-card h-100">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <span class="status-badge status-{{ t.status }}">
+            {% if t.status == 'ongoing' %}<i class="fas fa-circle-dot"></i>{% elif t.status == 'upcoming' %}<i class="fas fa-clock"></i>{% endif %}
+            {{ t.status.title() }}
+          </span>
+          <span class="badge-xcore badge-purple">{{ t.game }}</span>
+        </div>
+        <h4 style="font-family:var(--font-heading);font-size:1rem;font-weight:800;margin-bottom:0.5rem;line-height:1.3;">{{ t.name }}</h4>
+        <p style="font-family:var(--font-ui);font-size:0.8rem;color:var(--text-secondary);margin-bottom:1rem;min-height:40px;">{{ t.description[:80] }}{% if t.description|length > 80 %}...{% endif %}</p>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <div style="font-size:0.7rem;color:var(--text-muted);font-family:var(--font-ui);">PRIZE POOL</div>
+            <div style="font-family:var(--font-heading);font-size:1.1rem;font-weight:800;color:var(--accent);">{{ t.prize_pool }}</div>
+          </div>
+          <div class="text-end">
+            <div style="font-size:0.7rem;color:var(--text-muted);font-family:var(--font-ui);">PLAYERS</div>
+            <div style="font-family:var(--font-heading);font-size:1rem;font-weight:700;color:var(--text-primary);">{{ t.registered_count }}/{{ t.max_players }}</div>
+          </div>
+        </div>
+        <div class="xcore-progress mb-3">
+          <div class="xcore-progress-bar" data-width="{{ ((t.registered_count / t.max_players) * 100)|round }}"></div>
+        </div>
+        {% if current_user.is_authenticated and not current_user.is_admin %}
+        <form action="{{ url_for('player_register_tournament', t_id=t.id) }}" method="post">
+          <button type="submit" class="btn-xcore btn-primary-xcore w-100" style="justify-content:center;font-size:0.8rem;">
+            <i class="fas fa-bolt"></i> Register Now
+          </button>
+        </form>
+        {% else %}
+        <a href="{{ url_for('player_register') }}" class="btn-xcore btn-outline-xcore w-100" style="justify-content:center;font-size:0.8rem;">
+          <i class="fas fa-sign-in-alt"></i> Join to Register
+        </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="glass-card text-center" style="padding:3rem;max-width:500px;margin:0 auto;">
+    <i class="fas fa-trophy fa-3x mb-3" style="color:var(--primary);opacity:0.5;"></i>
+    <p style="font-family:var(--font-ui);color:var(--text-muted);">No active tournaments right now. Check back soon!</p>
+  </div>
+  {% endif %}
+  <div class="text-center mt-4">
+    <a href="{{ url_for('tournaments_public') }}" class="btn-xcore btn-outline-xcore">View All Tournaments <i class="fas fa-arrow-right ms-1"></i></a>
+  </div>
+</section>
+
+<!-- ── Top Players Preview ────────────────────────────── -->
+{% if top_players %}
+<section class="landing-section" style="background:rgba(124,58,237,0.03);">
+  <div class="landing-section-header">
+    <div class="badge-xcore badge-cyan mb-3"><i class="fas fa-crown"></i> HALL OF FAME</div>
+    <h2 class="landing-section-title">Top <span class="text-gradient">Players</span></h2>
+    <p class="landing-section-sub">The elite few who dominate the X-CORE ranks.</p>
+  </div>
+
+  <div class="row g-4 justify-content-center">
+    {% for p in top_players %}
+    <div class="col-md-4">
+      <div class="glass-card text-center p-4 tilt-card h-100" style="position:relative;overflow:hidden;">
+        {% if loop.index == 1 %}
+        <div style="position:absolute;top:12px;right:12px;font-size:1.5rem;">👑</div>
+        {% endif %}
+        <div class="medal-badge medal-{{ loop.index }} mx-auto mb-3">{{ loop.index }}</div>
+        <div class="avatar avatar-lg avatar-gradient avatar-glow mx-auto mb-3">{{ p.username[0].upper() }}</div>
+        <div style="font-family:var(--font-heading);font-size:1.1rem;font-weight:800;margin-bottom:0.25rem;">{{ p.username }}</div>
+        <div style="font-family:var(--font-ui);font-size:0.8rem;color:var(--text-muted);margin-bottom:0.75rem;">{{ p.game_tag }}</div>
+        <span class="rank-badge rank-{{ (p.rank or 'Unranked')|lower|replace(' ','') }} mb-3 d-inline-block">{{ p.rank or 'Unranked' }}</span>
+        <div class="d-flex justify-content-around mt-3 pt-3" style="border-top:1px solid var(--glass-border);">
+          <div>
+            <div style="font-family:var(--font-heading);font-size:1.25rem;font-weight:800;color:var(--success);">{{ p.wins }}</div>
+            <div style="font-size:0.7rem;color:var(--text-muted);font-family:var(--font-ui);">WINS</div>
+          </div>
+          <div>
+            <div style="font-family:var(--font-heading);font-size:1.25rem;font-weight:800;color:var(--accent);">{{ p.win_rate }}%</div>
+            <div style="font-size:0.7rem;color:var(--text-muted);font-family:var(--font-ui);">WIN RATE</div>
+          </div>
+          <div>
+            <div style="font-family:var(--font-heading);font-size:1.25rem;font-weight:800;color:var(--text-primary);">{{ p.total_games }}</div>
+            <div style="font-size:0.7rem;color:var(--text-muted);font-family:var(--font-ui);">GAMES</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="text-center mt-4">
+    <a href="{{ url_for('leaderboard') }}" class="btn-xcore btn-outline-xcore">Full Leaderboard <i class="fas fa-arrow-right ms-1"></i></a>
+  </div>
+</section>
+{% endif %}
+
+<!-- ── Features ───────────────────────────────────────── -->
+<section class="landing-section">
+  <div class="landing-section-header">
+    <div class="badge-xcore badge-purple mb-3"><i class="bi bi-star-fill"></i> FEATURES</div>
+    <h2 class="landing-section-title">Built for <span class="text-gradient">Champions</span></h2>
+    <p class="landing-section-sub">Everything you need to manage your esports career.</p>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-3">
+      <div class="glass-card feature-card tilt-card">
+        <div class="feature-icon purple"><i class="fas fa-shield-alt"></i></div>
+        <h3>Role-Based Access</h3>
+        <p>Separate admin and player portals with secure authentication and full access control.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="glass-card feature-card tilt-card">
+        <div class="feature-icon cyan"><i class="fas fa-chart-bar"></i></div>
+        <h3>Live Analytics</h3>
+        <p>Real-time dashboards with win rates, rankings, and performance charts powered by Chart.js.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="glass-card feature-card tilt-card">
+        <div class="feature-icon amber"><i class="fas fa-trophy"></i></div>
+        <h3>Tournament System</h3>
+        <p>Create and manage tournaments, track brackets, and record match results live.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="glass-card feature-card tilt-card">
+        <div class="feature-icon green"><i class="fas fa-crown"></i></div>
+        <h3>Ranking System</h3>
+        <p>Dynamic global leaderboard from Bronze to Grandmaster with visual rank medals.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── How It Works ───────────────────────────────────── -->
+<section class="landing-section" style="background:rgba(6,182,212,0.02);">
+  <div class="landing-section-header">
+    <div class="badge-xcore badge-green mb-3"><i class="fas fa-route"></i> HOW IT WORKS</div>
+    <h2 class="landing-section-title">3 Steps to <span class="text-gradient">Glory</span></h2>
+  </div>
+
+  <div class="row g-4 justify-content-center">
+    <div class="col-md-4">
+      <div class="glass-card text-center p-4 h-100">
+        <div class="step-number">01</div>
+        <i class="fas fa-user-plus fa-2x mb-3" style="color:var(--primary);"></i>
+        <h4 style="font-family:var(--font-heading);font-weight:800;font-size:1rem;margin-bottom:0.5rem;">Register Your Account</h4>
+        <p style="font-family:var(--font-ui);color:var(--text-secondary);font-size:0.875rem;">Create your player profile with game tag, rank, and team affiliation in seconds.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="glass-card text-center p-4 h-100">
+        <div class="step-number">02</div>
+        <i class="fas fa-gamepad fa-2x mb-3" style="color:var(--secondary);"></i>
+        <h4 style="font-family:var(--font-heading);font-weight:800;font-size:1rem;margin-bottom:0.5rem;">Join Tournaments</h4>
+        <p style="font-family:var(--font-ui);color:var(--text-secondary);font-size:0.875rem;">Browse open tournaments and register with one click. Compete for prize pools.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="glass-card text-center p-4 h-100">
+        <div class="step-number">03</div>
+        <i class="fas fa-crown fa-2x mb-3" style="color:var(--accent);"></i>
+        <h4 style="font-family:var(--font-heading);font-weight:800;font-size:1rem;margin-bottom:0.5rem;">Climb the Leaderboard</h4>
+        <p style="font-family:var(--font-ui);color:var(--text-secondary);font-size:0.875rem;">Every win updates your rank. Track your progress and rise to Grandmaster.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ────────────────────────────────────────────── -->
+<section style="padding:5rem 1rem;text-align:center;position:relative;">
+  <div class="glass-card" style="max-width:700px;margin:0 auto;padding:3.5rem 2.5rem;position:relative;overflow:hidden;">
+    <div class="hero-orb orb-2" style="opacity:0.3;width:300px;height:300px;right:-150px;top:-150px;"></div>
+    <div class="badge-xcore badge-purple mb-4" style="font-family:var(--font-ui);letter-spacing:0.1em;">🚀 FREE TO JOIN</div>
+    <h2 style="font-family:var(--font-heading);font-size:2rem;font-weight:800;margin-bottom:1rem;">
+      Ready to <span class="text-gradient">Dominate</span>?
+    </h2>
+    <p style="font-family:var(--font-ui);color:var(--text-secondary);margin-bottom:2rem;max-width:400px;margin-left:auto;margin-right:auto;">
+      Create your player account in seconds and begin your journey to the top of the X-CORE rankings.
+    </p>
+    <div class="d-flex flex-wrap gap-3 justify-content-center">
+      <a href="{{ url_for('player_register') }}" class="btn-xcore btn-primary-xcore">
+        <i class="fas fa-rocket"></i> Start Now — Free
+      </a>
+      <a href="{{ url_for('player_login') }}" class="btn-xcore btn-outline-xcore">
+        <i class="fas fa-sign-in-alt"></i> Player Login
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="xcore-footer">
+  <div class="footer-brand"><span style="color:var(--primary);font-family:var(--font-heading);font-weight:700;">X-CORE</span> Esports Management</div>
+  <div class="footer-links">
+    <a href="{{ url_for('leaderboard') }}">Leaderboard</a>
+    <a href="{{ url_for('tournaments_public') }}">Tournaments</a>
+    <a href="{{ url_for('player_register') }}">Register</a>
+    <a href="{{ url_for('admin_login') }}">Admin</a>
+  </div>
+  <div class="footer-copy">© 2026 X-CORE. All rights reserved. Built for competitive excellence.</div>
+</footer>
+{% endblock %}

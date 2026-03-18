@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% block title %}Manage Players{% endblock %}
+
+{% block body %}
+<div class="dash-layout">
+  <!-- Sidebar -->
+  <aside class="dash-sidebar">
+    <div class="dash-sidebar-header">
+      <div class="sidebar-role">Administrator</div>
+      <div class="sidebar-name">{{ current_user.username }}</div>
+    </div>
+    <ul class="sidebar-nav">
+      <li class="nav-section">Command Center</li>
+      <li><a href="{{ url_for('admin_dashboard') }}"><i class="bi bi-speedometer2"></i> Overview</a></li>
+      <li><a href="{{ url_for('admin_players') }}" class="active"><i class="bi bi-people-fill"></i> Manage Players</a></li>
+      <li class="nav-section">System</li>
+      <li><a href="{{ url_for('index') }}"><i class="bi bi-house"></i> Home Page</a></li>
+      <li>
+        <a href="{{ url_for('logout') }}" style="color:var(--danger)!important;">
+          <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- Content -->
+  <main class="dash-content">
+    <div class="dash-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div>
+        <div class="dash-title">Player Roster</div>
+        <div class="dash-subtitle">Manage all registered players</div>
+      </div>
+      <div class="badge-xcore badge-purple">
+        {{ players|length }} Player{{ 's' if players|length != 1 }}
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="glass-card p-4 mb-4">
+      <form method="GET" action="{{ url_for('admin_players') }}">
+        <div class="d-flex gap-3 align-items-center flex-wrap">
+          <div class="search-bar flex-grow-1" style="max-width:400px;">
+            <i class="bi bi-search"></i>
+            <input type="text" name="q" placeholder="Search by username, email or tag..."
+                   value="{{ search }}" autocomplete="off">
+          </div>
+          <button type="submit" class="btn-xcore btn-primary-xcore">
+            <i class="bi bi-search"></i> Search
+          </button>
+          {% if search %}
+          <a href="{{ url_for('admin_players') }}" class="btn-xcore btn-outline-xcore">
+            <i class="bi bi-x"></i> Clear
+          </a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+
+    <!-- Players Table -->
+    <div class="glass-card p-4">
+      {% if players %}
+      <div class="table-responsive">
+        <table class="xcore-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Player</th>
+              <th>Game Tag</th>
+              <th>Rank</th>
+              <th>W / L</th>
+              <th>Win Rate</th>
+              <th>Team</th>
+              <th>Joined</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in players %}
+            <tr>
+              <td style="color:var(--text-muted);">{{ loop.index }}</td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="avatar avatar-sm avatar-gradient">{{ p.username[0].upper() }}</div>
+                  <div>
+                    <div style="font-weight:600;color:var(--text-primary);">{{ p.username }}</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">{{ p.email }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="badge-xcore badge-cyan">{{ p.game_tag or '—' }}</span>
+              </td>
+              <td>
+                <span class="rank-badge rank-{{ (p.rank or 'Unranked')|lower|replace(' ','') }}">
+                  {{ p.rank or 'Unranked' }}
+                </span>
+              </td>
+              <td style="font-family:var(--font-heading);font-size:0.85rem;">
+                <span style="color:var(--success);">{{ p.wins }}W</span>
+                /
+                <span style="color:var(--danger);">{{ p.losses }}L</span>
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="xcore-progress" style="width:60px;">
+                    <div class="xcore-progress-bar" data-width="{{ p.win_rate }}" style="width:0%;"></div>
+                  </div>
+                  <span style="font-size:0.8rem;color:var(--text-secondary);">{{ p.win_rate }}%</span>
+                </div>
+              </td>
+              <td style="color:var(--text-secondary);">{{ p.team or '—' }}</td>
+              <td style="color:var(--text-muted);font-size:0.8rem;">{{ p.created_at.strftime('%b %d, %Y') }}</td>
+              <td>
+                <div class="d-flex gap-2">
+                  <a href="{{ url_for('admin_view_player', user_id=p.id) }}"
+                     class="btn-xcore btn-outline-xcore"
+                     style="padding:0.3rem 0.7rem;font-size:0.75rem;">
+                    <i class="bi bi-eye"></i>
+                  </a>
+                  <form method="POST" action="{{ url_for('admin_delete_player', user_id=p.id) }}"
+                        class="delete-form"
+                        data-confirm="Remove {{ p.username }} from X-CORE? This cannot be undone.">
+                    <button type="submit" class="btn-xcore btn-danger-xcore"
+                            style="padding:0.3rem 0.7rem;font-size:0.75rem;">
+                      <i class="bi bi-trash3"></i>
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div style="text-align:center;padding:4rem;color:var(--text-muted);font-family:var(--font-ui);">
+        <i class="fas fa-users fa-3x mb-3" style="display:block;opacity:0.3;"></i>
+        {% if search %}No players found for "<strong>{{ search }}</strong>"{% else %}No players registered yet.{% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}

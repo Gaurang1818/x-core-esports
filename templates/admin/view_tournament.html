@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% block title %}{{ tournament.name }}{% endblock %}
+
+{% block body %}
+<div class="dash-layout">
+  <aside class="dash-sidebar" id="dash-sidebar">
+    <div class="dash-sidebar-header">
+      <div class="sidebar-role">Administrator</div>
+      <div class="sidebar-name">{{ current_user.username }}</div>
+    </div>
+    <ul class="sidebar-nav">
+      <li class="nav-section">Command Center</li>
+      <li><a href="{{ url_for('admin_dashboard') }}"><i class="bi bi-speedometer2"></i> Overview</a></li>
+      <li><a href="{{ url_for('admin_players') }}"><i class="bi bi-people-fill"></i> Manage Players</a></li>
+      <li><a href="{{ url_for('admin_tournaments') }}" class="active"><i class="fas fa-trophy"></i> Tournaments</a></li>
+      <li class="nav-section">System</li>
+      <li><a href="{{ url_for('leaderboard') }}"><i class="bi bi-bar-chart-line"></i> Leaderboard</a></li>
+      <li><a href="{{ url_for('index') }}"><i class="bi bi-house"></i> Home Page</a></li>
+      <li><a href="{{ url_for('logout') }}" style="color:var(--danger)!important;"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+    </ul>
+  </aside>
+
+  <main class="dash-content">
+    <div class="dash-header d-flex align-items-start justify-content-between flex-wrap gap-3">
+      <div>
+        <a href="{{ url_for('admin_tournaments') }}" style="font-size:0.8rem;color:var(--text-muted);text-decoration:none;font-family:var(--font-ui);">
+          <i class="fas fa-arrow-left me-1"></i> Back to Tournaments
+        </a>
+        <div class="dash-title mt-1">{{ tournament.name }}</div>
+        <div class="dash-subtitle">
+          <span class="status-badge status-{{ tournament.status }} me-2">{{ tournament.status.title() }}</span>
+          <span class="badge-xcore badge-purple">{{ tournament.game }}</span>
+        </div>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('admin_edit_tournament', t_id=tournament.id) }}" class="btn-xcore btn-outline-xcore" style="font-size:0.8rem;">
+          <i class="fas fa-edit"></i> Edit
+        </a>
+        <form action="{{ url_for('admin_delete_tournament', t_id=tournament.id) }}" method="post" onsubmit="return confirm('Delete this tournament permanently?')">
+          <button class="btn-xcore" style="font-size:0.8rem;border:1px solid var(--danger);color:var(--danger);background:transparent;padding:0.4rem 0.9rem;border-radius:8px;cursor:pointer;">
+            <i class="fas fa-trash"></i> Delete
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Tournament Info -->
+    <div class="row g-4 mb-4">
+      <div class="col-md-3"><div class="stat-card glass-card purple">
+        <span class="stat-icon"><i class="fas fa-users"></i></span>
+        <div class="stat-value text-gradient">{{ tournament.registered_count }}</div>
+        <div class="stat-label">Registered</div>
+      </div></div>
+      <div class="col-md-3"><div class="stat-card glass-card amber">
+        <span class="stat-icon"><i class="fas fa-dollar-sign"></i></span>
+        <div class="stat-value" style="color:var(--accent);">{{ tournament.prize_pool }}</div>
+        <div class="stat-label">Prize Pool</div>
+      </div></div>
+      <div class="col-md-3"><div class="stat-card glass-card cyan">
+        <span class="stat-icon"><i class="fas fa-gamepad"></i></span>
+        <div class="stat-value" style="color:var(--secondary);">{{ matches|length }}</div>
+        <div class="stat-label">Matches</div>
+      </div></div>
+      <div class="col-md-3"><div class="stat-card glass-card green">
+        <span class="stat-icon"><i class="fas fa-chair"></i></span>
+        <div class="stat-value" style="color:var(--success);">{{ tournament.spots_left }}</div>
+        <div class="stat-label">Spots Left</div>
+      </div></div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Record Match -->
+      <div class="col-lg-5">
+        <div class="glass-card p-4">
+          <h5 class="fw-heading mb-4" style="font-size:0.9rem;letter-spacing:0.05em;">
+            <i class="fas fa-plus-circle me-2" style="color:var(--primary);"></i> Record Match Result
+          </h5>
+          <form action="{{ url_for('admin_create_match') }}" method="post">
+            <input type="hidden" name="tournament_id" value="{{ tournament.id }}">
+            <div class="mb-3">
+              <label class="form-label-xcore">Round</label>
+              <select name="round_name" class="form-control-xcore">
+                <option>Group Stage</option>
+                <option>Round of 16</option>
+                <option>Quarter Final</option>
+                <option>Semi Final</option>
+                <option>Grand Final</option>
+              </select>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label-xcore">Player 1</label>
+                <select name="player1_id" class="form-control-xcore" id="p1-select">
+                  {% for p in all_players %}
+                  <option value="{{ p.id }}">{{ p.username }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label-xcore">Player 2</label>
+                <select name="player2_id" class="form-control-xcore" id="p2-select">
+                  {% for p in all_players %}
+                  <option value="{{ p.id }}" {% if loop.index == 2 %}selected{% endif %}>{{ p.username }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label-xcore">Score P1</label>
+                <input type="number" name="score_p1" class="form-control-xcore" value="0" min="0">
+              </div>
+              <div class="col-6">
+                <label class="form-label-xcore">Score P2</label>
+                <input type="number" name="score_p2" class="form-control-xcore" value="0" min="0">
+              </div>
+            </div>
+            <div class="mb-4">
+              <label class="form-label-xcore">Winner</label>
+              <select name="winner_id" class="form-control-xcore">
+                <option value="0">— No winner yet —</option>
+                {% for p in all_players %}
+                <option value="{{ p.id }}">{{ p.username }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <button type="submit" class="btn-xcore btn-primary-xcore w-100" style="justify-content:center;">
+              <i class="fas fa-save"></i> Record Match
+            </button>
+          </form>
+        </div>
+
+        <!-- Registered Players -->
+        <div class="glass-card p-4 mt-4">
+          <h5 class="fw-heading mb-3" style="font-size:0.9rem;letter-spacing:0.05em;">
+            <i class="fas fa-users me-2" style="color:var(--secondary);"></i> Registered Players ({{ tournament.registered_count }})
+          </h5>
+          {% if tournament.registered_players %}
+            {% for p in tournament.registered_players %}
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <div class="avatar avatar-sm avatar-gradient">{{ p.username[0].upper() }}</div>
+              <div>
+                <div style="font-size:0.82rem;font-weight:600;">{{ p.username }}</div>
+                <div style="font-size:0.7rem;color:var(--text-muted);">{{ p.game_tag }}</div>
+              </div>
+              <span class="rank-badge rank-{{ (p.rank or 'Unranked')|lower|replace(' ','') }} ms-auto" style="font-size:0.65rem;">{{ p.rank }}</span>
+            </div>
+            {% endfor %}
+          {% else %}
+          <p style="color:var(--text-muted);font-size:0.8rem;text-align:center;padding:1rem;">No players registered yet.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Match History -->
+      <div class="col-lg-7">
+        <div class="glass-card p-4 h-100">
+          <h5 class="fw-heading mb-3" style="font-size:0.9rem;letter-spacing:0.05em;">
+            <i class="fas fa-gamepad me-2" style="color:var(--accent);"></i> Match History ({{ matches|length }})
+          </h5>
+          {% if matches %}
+          <table class="xcore-table">
+            <thead><tr><th>Round</th><th>Player 1</th><th>Score</th><th>Player 2</th><th>Result</th><th>Date</th></tr></thead>
+            <tbody>
+              {% for m in matches %}
+              <tr>
+                <td><span class="badge-xcore badge-purple" style="font-size:0.65rem;">{{ m.round_name }}</span></td>
+                <td>
+                  <div class="d-flex align-items-center gap-1">
+                    <div class="avatar avatar-sm {% if m.winner_id == m.player1_id %}avatar-gradient{% else %}avatar-gradient{% endif %}">{{ m.player1.username[0].upper() }}</div>
+                    <span class="{% if m.winner_id == m.player1_id %}text-success fw-bold{% endif %}" style="font-size:0.82rem;">{{ m.player1.username }}</span>
+                  </div>
+                </td>
+                <td style="font-family:var(--font-heading);font-weight:800;text-align:center;">{{ m.score_p1 }} — {{ m.score_p2 }}</td>
+                <td>
+                  <div class="d-flex align-items-center gap-1">
+                    <div class="avatar avatar-sm avatar-gradient">{{ m.player2.username[0].upper() }}</div>
+                    <span class="{% if m.winner_id == m.player2_id %}text-success fw-bold{% endif %}" style="font-size:0.82rem;">{{ m.player2.username }}</span>
+                  </div>
+                </td>
+                <td>
+                  {% if m.winner_id %}
+                  <span style="font-size:0.75rem;color:var(--success);font-weight:600;">
+                    <i class="fas fa-crown"></i>
+                    {% if m.winner_id == m.player1_id %}{{ m.player1.username }}{% else %}{{ m.player2.username }}{% endif %}
+                  </span>
+                  {% else %}
+                  <span style="color:var(--text-muted);font-size:0.75rem;">Pending</span>
+                  {% endif %}
+                </td>
+                <td style="color:var(--text-muted);font-size:0.72rem;">{{ m.played_at.strftime('%b %d') }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <div style="text-align:center;padding:3rem;color:var(--text-muted);">
+            <i class="fas fa-gamepad fa-2x mb-2" style="display:block;opacity:0.3;"></i>
+            No matches recorded yet. Use the form to record the first match.
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

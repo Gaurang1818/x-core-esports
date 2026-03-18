@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Tournaments{% endblock %}
+
+{% block content %}
+<div style="max-width:1100px;margin:0 auto;padding:2rem 1rem;">
+  <div class="dash-header text-center mb-5">
+    <div class="badge-xcore badge-purple mb-3"><i class="fas fa-trophy"></i> ALL EVENTS</div>
+    <div class="dash-title">Tournaments</div>
+    <div class="dash-subtitle">Compete, conquer, and claim your prize</div>
+  </div>
+
+  {% if tournaments %}
+  <div class="row g-4">
+    {% for t in tournaments %}
+    <div class="col-md-6 col-lg-4">
+      <div class="glass-card tournament-card h-100">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <span class="status-badge status-{{ t.status }}">
+            {% if t.status == 'ongoing' %}<i class="fas fa-circle-dot"></i>
+            {% elif t.status == 'upcoming' %}<i class="fas fa-clock"></i>
+            {% else %}<i class="fas fa-check"></i>{% endif %}
+            {{ t.status.title() }}
+          </span>
+          <span class="badge-xcore badge-purple">{{ t.game }}</span>
+        </div>
+
+        <h4 style="font-family:var(--font-heading);font-size:1rem;font-weight:800;margin-bottom:0.5rem;line-height:1.3;">{{ t.name }}</h4>
+        <p style="font-family:var(--font-ui);font-size:0.8rem;color:var(--text-secondary);margin-bottom:1rem;min-height:44px;">
+          {{ t.description[:90] if t.description else 'No description provided.' }}{% if t.description and t.description|length > 90 %}...{% endif %}
+        </p>
+
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <div class="glass-card p-2 text-center" style="background:rgba(250,204,21,0.05);">
+              <div style="font-size:0.65rem;color:var(--text-muted);font-family:var(--font-ui);">PRIZE POOL</div>
+              <div style="font-family:var(--font-heading);font-size:1rem;font-weight:800;color:var(--accent);">{{ t.prize_pool }}</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="glass-card p-2 text-center">
+              <div style="font-size:0.65rem;color:var(--text-muted);font-family:var(--font-ui);">REGISTERED</div>
+              <div style="font-family:var(--font-heading);font-size:1rem;font-weight:800;color:var(--text-primary);">{{ t.registered_count }}/{{ t.max_players }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="xcore-progress mb-3">
+          <div class="xcore-progress-bar" data-width="{{ ((t.registered_count / t.max_players) * 100)|round }}"></div>
+        </div>
+
+        {% if t.start_date %}
+        <div style="font-size:0.75rem;color:var(--text-muted);font-family:var(--font-ui);margin-bottom:1rem;">
+          <i class="fas fa-calendar-alt me-1" style="color:var(--primary);"></i>
+          {{ t.start_date.strftime('%b %d, %Y') }}
+        </div>
+        {% endif %}
+
+        {% if t.status != 'completed' %}
+          {% if current_user.is_authenticated and not current_user.is_admin %}
+          <form action="{{ url_for('player_register_tournament', t_id=t.id) }}" method="post">
+            <button type="submit" class="btn-xcore btn-primary-xcore w-100" style="justify-content:center;font-size:0.8rem;">
+              <i class="fas fa-bolt"></i> Register Now
+            </button>
+          </form>
+          {% else %}
+          <a href="{{ url_for('player_register') }}" class="btn-xcore btn-outline-xcore w-100" style="justify-content:center;font-size:0.8rem;">
+            <i class="fas fa-sign-in-alt"></i> Login to Register
+          </a>
+          {% endif %}
+        {% else %}
+        <div class="btn-xcore w-100 text-center" style="justify-content:center;background:rgba(255,255,255,0.03);border-color:var(--glass-border);color:var(--text-muted);font-size:0.8rem;cursor:default;">
+          <i class="fas fa-flag-checkered"></i> Tournament Ended
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="glass-card text-center" style="padding:4rem;max-width:500px;margin:0 auto;">
+    <i class="fas fa-trophy fa-3x mb-3" style="opacity:0.3;color:var(--primary);"></i>
+    <p style="font-family:var(--font-ui);color:var(--text-muted);">No tournaments available yet. Check back soon!</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

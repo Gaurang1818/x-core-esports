@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Player Login{% endblock %}
+
+{% block body %}
+<div class="auth-wrapper">
+  <div class="auth-glow" style="background:var(--secondary);top:-100px;right:-100px;width:350px;height:350px;border-radius:50%;filter:blur(80px);opacity:0.12;position:absolute;z-index:0;"></div>
+  <div class="auth-glow" style="background:var(--primary);bottom:-100px;left:-100px;width:300px;height:300px;border-radius:50%;filter:blur(80px);opacity:0.12;position:absolute;z-index:0;"></div>
+
+  <div class="auth-card glass-card">
+    <div class="auth-logo">
+      <span style="color:var(--secondary);text-shadow:0 0 30px var(--secondary-glow);">X</span>-CORE
+    </div>
+    <p class="auth-tagline"><i class="fas fa-gamepad me-1" style="color:var(--secondary);"></i> Player Login</p>
+
+    <form method="POST" action="{{ url_for('player_login') }}" autocomplete="off">
+      <div class="form-floating-xcore">
+        <input type="text" name="username" id="username" class="xcore-input"
+               placeholder="Username" required>
+        <label for="username"><i class="bi bi-controller me-1"></i> Username</label>
+      </div>
+
+      <div class="form-floating-xcore">
+        <input type="password" name="password" id="password" class="xcore-input"
+               placeholder="Password" required>
+        <label for="password"><i class="bi bi-lock me-1"></i> Password</label>
+      </div>
+
+      <button type="submit" class="btn-xcore btn-secondary-xcore w-100 mt-1" style="justify-content:center;">
+        <i class="fas fa-play"></i> Enter the Arena
+      </button>
+    </form>
+
+    <div class="auth-divider"><span>new here?</span></div>
+
+    <div class="text-center" style="font-family:var(--font-ui);font-size:0.85rem;color:var(--text-muted);">
+      Don't have an account?
+      <a href="{{ url_for('player_register') }}" style="color:var(--secondary);text-decoration:none;font-weight:600;">
+        Register for free
+      </a>
+    </div>
+
+    <div class="text-center mt-3">
+      <a href="{{ url_for('admin_login') }}" style="font-family:var(--font-ui);font-size:0.8rem;color:var(--text-muted);text-decoration:none;">
+        <i class="bi bi-shield me-1"></i> Admin Portal instead
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}
